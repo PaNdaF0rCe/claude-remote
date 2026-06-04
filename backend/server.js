@@ -89,7 +89,7 @@ app.get('/sessions/:sessionId/tasks', async (req, res) => {
 app.post('/sessions/:sessionId/prompt', async (req, res) => {
   try {
     const { sessionId } = req.params;
-    const { prompt } = req.body;
+    const { prompt, projectPath } = req.body;
 
     if (!prompt || !prompt.trim()) {
       return res.status(400).json({ error: 'Prompt cannot be empty' });
@@ -118,7 +118,7 @@ app.post('/sessions/:sessionId/prompt', async (req, res) => {
     res.json({ taskId, status: 'running' });
 
     // Run Claude Code asynchronously
-    runClaudeCode(taskId, prompt, session.working_directory);
+    runClaudeCode(taskId, prompt, projectPath || session.working_directory);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

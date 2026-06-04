@@ -40,6 +40,7 @@ export default function App() {
   const [activeTaskId, setActiveTaskId] = useState(null);
 
   const [prompt, setPrompt] = useState('');
+  const [projectPath, setProjectPath] = useState('C:\\Users\\andre\\Documents');
   const [sending, setSending] = useState(false);
   const [backendOnline, setBackendOnline] = useState(false);
 
@@ -182,7 +183,7 @@ export default function App() {
       const res = await fetch(`${config.apiUrl}/sessions/${activeSessionId}/prompt`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: text })
+        body: JSON.stringify({ prompt: text, projectPath })
       });
       const { taskId } = await res.json();
 
@@ -381,6 +382,18 @@ export default function App() {
             ))}
           </div>
         )}
+
+        {/* Project path */}
+        <div className="project-bar">
+          <span className="project-label">📁</span>
+          <input
+            className="project-input"
+            value={projectPath}
+            onChange={e => setProjectPath(e.target.value)}
+            placeholder="C:\Users\andre\Documents\my-project"
+            spellCheck={false}
+          />
+        </div>
 
         {/* Input */}
         <div className="input-area">

@@ -304,6 +304,35 @@ html, body, #root {
   flex-shrink: 0;
 }
 
+/* Project path bar */
+.project-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.project-label {
+  font-size: 13px;
+  flex-shrink: 0;
+  opacity: 0.6;
+}
+
+.project-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  outline: none;
+  min-width: 0;
+}
+.project-input::placeholder { color: #444; }
+.project-input:focus { color: var(--text); }
+
 /* Input area */
 .input-area {
   border-top: 1px solid var(--border);
