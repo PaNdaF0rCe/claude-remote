@@ -333,6 +333,38 @@ html, body, #root {
 .project-input::placeholder { color: #444; }
 .project-input:focus { color: var(--text); }
 
+.project-select {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  outline: none;
+  min-width: 0;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.project-select option {
+  background: var(--surface2);
+  color: var(--text);
+}
+.project-select:focus { color: var(--text); }
+
+.project-toggle {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0 4px;
+  flex-shrink: 0;
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+.project-toggle:hover { opacity: 1; }
+
 /* Input area */
 .input-area {
   border-top: 1px solid var(--border);

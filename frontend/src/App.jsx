@@ -40,7 +40,10 @@ export default function App() {
   const [activeTaskId, setActiveTaskId] = useState(null);
 
   const [prompt, setPrompt] = useState('');
-  const [projectPath, setProjectPath] = useState('C:\\Users\\andre\\Documents');
+  const [folders, setFolders] = useState([]);
+  const [selectedProject, setSelectedProject] = useState('');
+  const [customPath, setCustomPath] = useState('');
+  const [showCustomInput, setShowCustomInput] = useState(false);
   const [sending, setSending] = useState(false);
   const [backendOnline, setBackendOnline] = useState(false);
 
@@ -73,6 +76,19 @@ export default function App() {
     return () => clearInterval(interval);
   }, [config.apiUrl]);
 
+  // Load folders from backend
+  const loadFolders = useCallback(async () => {
+    if (!config.apiUrl) return;
+    try {
+      const res = await fetch(`${config.apiUrl}/folders`);
+      const data = await res.json();
+      if (data.folders?.length > 0) {
+        setFolders(data.folders);
+        setSelectedProject(prev => prev || data.folders[0].path);
+      }
+    } catch {}
+  }, [config.apiUrl]);
+
   // Load sessions
   const loadSessions = useCallback(async () => {
     if (!config.apiUrl) return;
@@ -90,9 +106,10 @@ export default function App() {
 
   useEffect(() => {
     loadSessions();
+    loadFolders();
     const interval = setInterval(loadSessions, 5000);
     return () => clearInterval(interval);
-  }, [loadSessions]);
+  }, [loadSessions, loadFolders]);
 
   // Load tasks for active session
   const loadTasks = useCallback(async () => {
@@ -177,6 +194,7 @@ export default function App() {
     if (!prompt.trim() || !activeSessionId || sending) return;
     setSending(true);
     const text = prompt.trim();
+    const projectPath = showCustomInput ? customPath : selectedProject;
     setPrompt('');
 
     try {
@@ -386,13 +404,33 @@ export default function App() {
         {/* Project path */}
         <div className="project-bar">
           <span className="project-label">📁</span>
-          <input
-            className="project-input"
-            value={projectPath}
-            onChange={e => setProjectPath(e.target.value)}
-            placeholder="C:\Users\andre\Documents\my-project"
-            spellCheck={false}
-          />
+          {showCustomInput ? (
+            <>
+              <input
+                className="project-input"
+                value={customPath}
+                onChange={e => setCustomPath(e.target.value)}
+                placeholder="C:\Users\andre\Documents\my-project"
+                spellCheck={false}
+                autoFocus
+              />
+              <button className="project-toggle" onClick={() => { setShowCustomInput(false); setCustomPath(''); }}>↩</button>
+            </>
+          ) : (
+            <>
+              <select
+                className="project-select"
+                value={selectedProject}
+                onChange={e => setSelectedProject(e.target.value)}
+              >
+                {folders.length === 0 && <option value="">Loading folders…</option>}
+                {folders.map(f => (
+                  <option key={f.path} value={f.path}>{f.name}</option>
+                ))}
+              </select>
+              <button className="project-toggle" onClick={() => setShowCustomInput(true)} title="Enter custom path">✎</button>
+            </>
+          )}
         </div>
 
         {/* Input */}

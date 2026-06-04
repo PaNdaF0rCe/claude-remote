@@ -3,6 +3,8 @@ const express = require('express');
 const cors = require('cors');
 const { createClient } = require('@supabase/supabase-js');
 const { v4: uuidv4 } = require('uuid');
+const fs = require('fs');
+const path = require('path');
 require('dotenv').config();
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
@@ -219,6 +221,24 @@ async function runClaudeCode(taskId, prompt, workingDir) {
     }).eq('id', taskId);
   }
 }
+
+// List folders in a directory
+app.get('/folders', (req, res) => {
+  try {
+    const basePath = req.query.path || process.env.DEFAULT_WORKING_DIR || 'C:\\Users\\andre';
+    if (!fs.existsSync(basePath)) {
+      return res.status(400).json({ error: `Path not found: ${basePath}`, folders: [] });
+    }
+    const entries = fs.readdirSync(basePath, { withFileTypes: true });
+    const folders = entries
+      .filter(e => e.isDirectory() && !e.name.startsWith('.'))
+      .map(e => ({ name: e.name, path: path.join(basePath, e.name) }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    res.json({ folders, basePath });
+  } catch (err) {
+    res.status(500).json({ error: err.message, folders: [] });
+  }
+});
 
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
